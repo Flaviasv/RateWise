@@ -22,7 +22,7 @@ def calculate():
     rent = float(entry_rent.get())
     commute = float(entry_commute.get())
     num_people = int(entry_people.get())
-    discount = float(entry_discount.get())
+    discount = float(entry_discount.get() or 0)
 
     num_classes = classes_per_week * weeks
     if rent_type.get() == "per class":
@@ -84,7 +84,7 @@ def save():
     rent = float(entry_rent.get())
     commute = float(entry_commute.get())
     num_people = int(entry_people.get())
-    discount = float(entry_discount.get())
+    discount = float(entry_discount.get() or 0)
 
     num_classes = classes_per_week * weeks
     if rent_type.get() == "per class":
@@ -157,7 +157,7 @@ def show_instructions():
         "11. Click Save Quote to store the quote.\n"
         "12. Click View History to review saved quotes.\n"
         "13. Click Reset to clear all the fields.\n\n"
-        "Note: fill in every field before clicking Calculate, otherwise it will not work.")
+        "Note: fill in every field before clicking Calculate. You can leave the discount blank for no discount.")
 
 
 def update_mode():
@@ -199,7 +199,7 @@ def reset():
 
 root = tk.Tk()
 root.title("RateWise")
-root.geometry("600x560")
+root.geometry("600x600")
 
 # Class type (dropdown)
 tk.Label(root, text="Class type").grid(row=0, column=0, sticky="w", padx=10, pady=5)
@@ -281,10 +281,10 @@ tk.Label(root, textvariable=result_dropin).grid(row=14, column=1, sticky="w", pa
 
 button_frame = tk.Frame(root)
 button_frame.grid(row=15, column=0, columnspan=4, pady=10)
-tk.Button(button_frame, text="Save Quote", command=save).pack(side="left", padx=10)
-tk.Button(button_frame, text="View History", command=view_history).pack(side="left", padx=10)
-tk.Button(button_frame, text="Instructions", command=show_instructions).pack(side="left", padx=10)
-tk.Button(button_frame, text="Reset", command=reset).pack(side="left", padx=10)
+tk.Button(button_frame, text="Save Quote", command=save).pack(side="left", padx=5)
+tk.Button(button_frame, text="View History", command=view_history).pack(side="left", padx=5)
+tk.Button(button_frame, text="Instructions", command=show_instructions).pack(side="left", padx=5)
+tk.Button(button_frame, text="Reset", command=reset).pack(side="left", padx=5)
 
 class_mode = tk.StringVar(value="course")
 tk.Radiobutton(root, text="Single Class", variable=class_mode, value="single", command=update_mode).grid(row=16, column=0, sticky="w", padx=10, pady=5)
