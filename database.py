@@ -40,6 +40,7 @@ def create_tables():
     conn.commit()
     conn.close()
 
+
 def save_quote(class_type, num_people, weeks, classes_per_week, hours_per_class, rent, commute, hourly_rate, discount, total_price, price_per_person, amount_after_costs):
     """Save a quote to the Quote table."""
     conn = sqlite3.connect(DB_FILE)
@@ -57,6 +58,23 @@ def save_quote(class_type, num_people, weeks, classes_per_week, hours_per_class,
 
     conn.commit()
     conn.close()
+
+
+def load_quotes():
+    """Return all saved quotes, most recent first."""
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT class_type, num_people, weeks, classes_per_week, hours_per_class,
+               rent, commute, hourly_rate, discount, total_price, price_per_person, amount_after_costs
+        FROM Quote
+        ORDER BY quote_id DESC
+    """)
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
+
 
 if __name__ == "__main__":
     create_tables()
