@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
 from calculator import calculate_total, calculate_per_person, apply_discount, calculate_after_costs
-from database import save_quote, load_quotes
+from database import save_quote, load_quotes, load_settings
 
 DROPIN_MARKUP = 40  # percent markup for drop-in classes
 
@@ -177,14 +177,12 @@ def update_mode():
 
 def reset():
     class_type.set("Private")
-    entry_people.delete(0, tk.END)
-    entry_classes.delete(0, tk.END)
-    entry_weeks.delete(0, tk.END)
-    entry_hours.delete(0, tk.END)
-    entry_rate.delete(0, tk.END)
-    entry_rent.delete(0, tk.END)
-    entry_commute.delete(0, tk.END)
-    entry_discount.delete(0, tk.END)
+    for entry in (entry_people, entry_classes, entry_weeks, entry_hours, entry_discount):
+        entry.delete(0, tk.END)
+        entry.insert(0, "0")
+    for entry in (entry_rate, entry_rent, entry_commute):
+        entry.delete(0, tk.END)
+        entry.insert(0, "0.0")
     class_mode.set("course")
     update_mode()
     rent_type.set("total")
@@ -197,9 +195,21 @@ def reset():
     result_dropin.set("")
 
 
+def add_placeholder(entry, text):
+    entry.insert(0, text)
+    def clear(event):
+        if entry.get() == text:
+            entry.delete(0, tk.END)
+    def restore(event):
+        if entry.get() == "":
+            entry.insert(0, text)
+    entry.bind("<FocusIn>", clear)
+    entry.bind("<FocusOut>", restore)
+
+
 root = tk.Tk()
 root.title("RateWise")
-root.geometry("600x600")
+root.geometry("565x565")
 
 # Class type (dropdown)
 tk.Label(root, text="Class type").grid(row=0, column=0, sticky="w", padx=10, pady=5)
@@ -252,6 +262,17 @@ commute_type.grid(row=7, column=2, sticky="w", padx=10, pady=5)
 tk.Label(root, text="Discount (%)").grid(row=8, column=0, sticky="w", padx=10, pady=5)
 entry_discount = tk.Entry(root)
 entry_discount.grid(row=8, column=1, sticky="w", padx=10, pady=5)
+
+# Pre-fill every field (clears when clicked)
+defaults = load_settings()
+add_placeholder(entry_people, "0")
+add_placeholder(entry_classes, "0")
+add_placeholder(entry_weeks, "0")
+add_placeholder(entry_hours, "0")
+add_placeholder(entry_rate, f"{defaults[0]:.1f}")
+add_placeholder(entry_rent, f"{defaults[1]:.1f}")
+add_placeholder(entry_commute, f"{defaults[2]:.1f}")
+add_placeholder(entry_discount, "0")
 
 tk.Button(root, text="Calculate", command=calculate).grid(row=9, column=0, columnspan=2, pady=10)
 

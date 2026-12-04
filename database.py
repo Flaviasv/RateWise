@@ -46,13 +46,17 @@ def save_quote(class_type, num_people, weeks, classes_per_week, hours_per_class,
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
 
+    cursor.execute("SELECT setting_id FROM Settings ORDER BY setting_id LIMIT 1")
+    sid = cursor.fetchone()
+    setting_id = sid[0] if sid else None
+
     cursor.execute("""
         INSERT INTO Quote (
-            class_type, num_people, weeks, classes_per_week, hours_per_class,
+            setting_id, class_type, num_people, weeks, classes_per_week, hours_per_class,
             rent, commute, hourly_rate, discount,
             total_price, price_per_person, amount_after_costs
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (class_type, num_people, weeks, classes_per_week, hours_per_class,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (setting_id, class_type, num_people, weeks, classes_per_week, hours_per_class,
           rent, commute, hourly_rate, discount,
           total_price, price_per_person, amount_after_costs))
 
@@ -74,6 +78,29 @@ def load_quotes():
     rows = cursor.fetchall()
     conn.close()
     return rows
+
+
+def load_settings():
+    """Return the default settings, seeding a row if none exist yet."""
+    create_tables()
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT default_hourly_rate, default_rent, default_commute
+        FROM Settings
+        ORDER BY setting_id
+        LIMIT 1
+    """)
+    row = cursor.fetchone()
+    if row is None:
+        cursor.execute("""
+            INSERT INTO Settings (default_hourly_rate, default_rent, default_commute)
+            VALUES (?, ?, ?)
+        """, (0, 0, 0))
+        conn.commit()
+        row = (0, 0, 0)
+    conn.close()
+    return row
 
 
 if __name__ == "__main__":
